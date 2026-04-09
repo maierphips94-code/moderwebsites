@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "DM Sans", sans-serif;
+    color: #0D0D0D;
+    background-color: #FFFFFF;
+  }
+}
+
+@layer utilities {
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in-up.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Prozess Carousel (sk-studio style) ──────────── */
+.prozess-label {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -32px;
+  height: 65px;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition:
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity   0.55s ease,
+    color     0.3s ease;
+}
+.prozess-label-num {
+  font-size: 0.6875rem;
+  letter-spacing: 0.15em;
+  flex-shrink: 0;
+}
+
+.prozess-card {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  will-change: transform, opacity;
+  transition:
+    transform 0.65s cubic-bezier(0.34, 1.2, 0.64, 1),
+    opacity   0.55s ease;
+  pointer-events: none;
+  transform-origin: center center;
+}
+.prozess-card-inner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0A0A0A;
+  border: 4px solid #F2F0EB;
+}
+.prozess-card-info {
+  position: absolute;
+  inset-x: 0;
+  bottom: 0;
+  padding: 1.75rem 1.75rem 2.75rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* Mobile: alle Kacheln gestapelt anzeigen */
+@media (max-width: 767px) {
+  #prozess {
+    height: auto !important;
+  }
+  #prozess > div {
+    position: relative !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .prozess-label-left {
+    display: none;
+  }
+  #prozess-card-wrap {
+    position: static !important;
+    width: 100% !important;
+    aspect-ratio: unset !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .prozess-card {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    aspect-ratio: 3/4;
+    opacity: 1 !important;
+    transform: none !important;
+    overflow: hidden;
+  }
+  .prozess-card-inner {
+    position: absolute !important;
+    inset: 0 !important;
+  }
+  .prozess-card-info {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  #prozess-step-number {
+    display: none;
+  }
+}

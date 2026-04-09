@@ -1,0 +1,13 @@
+{
+  "name": "mw-studio",
+  "version": "1.0.0",
+  "description": "MW Studio Landing Page",
+  "scripts": {
+    "dev": "npx tailwindcss -i ./src/input.css -o ./assets/output.css --watch",
+    "build": "npx tailwindcss -i ./src/input.css -o ./assets/output.css --minify"
+  },
+  "devDependencies": {
+    "puppeteer": "^24.39.1",
+    "tailwindcss": "^3.4.0"
+  }
+}
