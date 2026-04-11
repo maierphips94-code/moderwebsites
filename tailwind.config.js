@@ -12,8 +12,8 @@ module.exports = {
         "sage-light": "#EBF2EE",
       },
       fontFamily: {
-        display: ["Manrope", "system-ui", "sans-serif"],
-        body:    ["DM Sans", "system-ui", "sans-serif"],
+        display: ["Bricolage Grotesque", "system-ui", "sans-serif"],
+        body:    ["Barlow", "system-ui", "sans-serif"],
       },
     },
   },

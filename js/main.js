@@ -16,6 +16,47 @@ document.querySelectorAll(".fade-in-up").forEach((el) => {
 });
 
 
+// ── Count-Up Animation für Kennzahlen ──────────────────
+(function () {
+  function easeOutExpo(t) {
+    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  }
+
+  function runCountUp(el) {
+    var target   = parseInt(el.dataset.countUp, 10);
+    var suffix   = el.dataset.suffix || '';
+    var duration = target >= 100 ? 1400 : 900;
+    var start    = null;
+
+    function step(ts) {
+      if (!start) start = ts;
+      var progress = Math.min((ts - start) / duration, 1);
+      var eased    = easeOutExpo(progress);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = target + suffix;
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  var countObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        runCountUp(entry.target);
+        countObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.6 });
+
+  document.querySelectorAll('[data-count-up]').forEach(function (el) {
+    countObserver.observe(el);
+  });
+}());
+
+
 // ── Prozess – Karussell (sk-studio Feature-Carousel style) ────
 (function () {
   var STEPS = [
@@ -24,24 +65,28 @@ document.querySelectorAll(".fade-in-up").forEach((el) => {
       sub: 'Sichtbarkeit verstehen.',
       body: 'Wir durchleuchten Ihre Sichtbarkeit — und zeigen, wo Potenzial liegen bleibt.',
       tags: ['Website-Audit', 'Keyword-Analyse', 'GEO-Check'],
+      img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=75',
     },
     {
       num: '02', label: 'Strategie',
       sub: 'Klar und maßgeschneidert.',
       body: 'Wir entwickeln einen Plan, der zu Ihrer Branche passt — kein Template, kein Einheitsbrei.',
       tags: ['Content-Plan', 'SEO-Roadmap', 'GEO-Strategie'],
+      img: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=75',
     },
     {
       num: '03', label: 'Umsetzung',
       sub: 'Schnell und sauber bauen.',
       body: 'Wir bauen schnell und sauber — Sie sehen Ergebnisse, bevor das Projekt abgeschlossen ist.',
       tags: ['Design & Dev', 'On-Page-SEO', 'Schema-Markup'],
+      img: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=600&q=75',
     },
     {
       num: '04', label: 'Wachstum',
       sub: 'Gemeinsam skalieren.',
       body: 'Wir bleiben als Partner an Ihrer Seite — mit messbaren Ergebnissen und laufender Optimierung.',
       tags: ['Monitoring', 'Optimierung', 'Reporting'],
+      img: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=600&q=75',
     },
   ];
 
@@ -117,6 +162,10 @@ document.querySelectorAll(".fade-in-up").forEach((el) => {
     div.className = 'prozess-card';
     div.innerHTML =
       '<div class="prozess-card-inner">' +
+        (s.img
+          ? '<img src="' + s.img + '" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7;" />'
+          : '') +
+        '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,0.97) 35%,rgba(10,10,10,0.5) 100%);"></div>' +
         '<div class="prozess-card-info">' +
           '<p class="font-body" style="font-size:0.6875rem;letter-spacing:0.2em;text-transform:uppercase;' +
             'color:rgba(250,250,248,0.5);margin-bottom:0.35rem;">' + s.num + ' · ' + s.label + '</p>' +
@@ -190,8 +239,20 @@ document.querySelectorAll(".fade-in-up").forEach((el) => {
       }
     });
 
-    // Große Hintergrundnummer aktualisieren
-    if (stepNumberEl) stepNumberEl.textContent = STEPS[cur].num;
+    // Große Hintergrundnummer animiert wechseln
+    if (stepNumberEl && prev !== cur) {
+      stepNumberEl.style.opacity   = '0';
+      stepNumberEl.style.transform = 'translateY(-10px) scale(0.97)';
+      stepNumberEl.style.filter    = 'blur(4px)';
+      setTimeout(function () {
+        stepNumberEl.textContent     = STEPS[cur].num;
+        stepNumberEl.style.opacity   = '';
+        stepNumberEl.style.transform = '';
+        stepNumberEl.style.filter    = '';
+      }, 180);
+    } else if (stepNumberEl) {
+      stepNumberEl.textContent = STEPS[cur].num;
+    }
 
     // Dots + Counter
     document.querySelectorAll('.prozess-dot').forEach(function (dot, i) {
@@ -233,3 +294,5 @@ document.querySelectorAll(".fade-in-up").forEach((el) => {
   render();
   updateScroll();
 }());
+
+

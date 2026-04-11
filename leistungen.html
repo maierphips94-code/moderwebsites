@@ -9,7 +9,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Barlow:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -18,72 +18,113 @@
   <link rel="stylesheet" href="assets/output.css" />
 
   <style>
-    .font-logo { font-family: 'Syne', sans-serif; }
+    /* ── Logo-Font ───────────────────────────────────── */
+    .font-logo { font-family: 'Syne', system-ui, sans-serif; }
 
+    /* ── Custom Easing ───────────────────────────────── */
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    /* ── Body Font Override ──────────────────────────── */
+    body { font-family: 'Barlow', system-ui, sans-serif; }
+    .font-display, h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+
+    /* ── Fade-in on scroll ────────────────────────────── */
     .fade-in-up {
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      transform: translateY(20px);
+      filter: blur(6px);
+      transition:
+        opacity 0.75s var(--ease-out-expo),
+        transform 0.75s var(--ease-out-expo),
+        filter 0.75s var(--ease-out-expo);
     }
     .fade-in-up.is-visible {
       opacity: 1;
       transform: translateY(0);
+      filter: blur(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in-up {
+        filter: none;
+        transition: opacity 0.3s ease;
+      }
     }
   </style>
 </head>
 <body class="bg-paper text-ink font-body antialiased">
 
   <!-- ═══════════════════════════════════════════════
-       NAVBAR
+       NAVBAR – Floating Pill
   ═══════════════════════════════════════════════ -->
   <header
-    x-data="{ open: false }"
-    class="fixed top-0 left-0 right-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-ink/8 transition-all duration-300"
+    x-data="{ open: false, scrolled: true }"
+    class="fixed top-0 inset-x-0 z-50 flex justify-center px-5 pt-5 pointer-events-none"
   >
-    <div class="max-w-7xl mx-auto px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 lg:h-20">
+    <!-- Floating Pill -->
+    <div
+      class="bg-paper/90 backdrop-blur-md shadow-[0_0_0_1px_rgba(10,10,10,0.07),0_8px_32px_rgba(10,10,10,0.07)] flex items-center justify-between w-full max-w-2xl h-12 px-5 rounded-full pointer-events-auto"
+      style="transition: background-color 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);"
+    >
+      <!-- Logo -->
+      <a href="index.html" class="font-logo font-extrabold text-lg tracking-tighter uppercase text-ink">
+        MW
+      </a>
 
-        <!-- Logo -->
-        <a href="index.html" class="font-logo font-extrabold text-2xl tracking-tighter uppercase text-ink leading-none">
-          MW
-        </a>
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7">
+        <a href="leistungen.html" class="text-xs font-semibold text-ink tracking-widest uppercase" style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">Leistungen</a>
+        <a href="ueber-uns.html" class="text-xs font-medium text-ink/60 hover:text-ink tracking-widest uppercase" style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">Über uns</a>
+        <a href="index.html#kontakt" class="text-xs font-medium text-ink/60 hover:text-ink tracking-widest uppercase" style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">Kontakt</a>
+      </nav>
 
-        <!-- Desktop Nav -->
-        <nav class="hidden md:flex items-center gap-8">
-          <a href="leistungen.html" class="text-sm font-medium text-ink transition-colors duration-300 tracking-wide uppercase border-b border-ink pb-0.5">Leistungen</a>
-          <a href="ueber-uns.html" class="text-sm font-medium text-ink/70 hover:text-ink transition-colors duration-300 tracking-wide uppercase">Über uns</a>
-          <a href="index.html#kontakt" class="text-sm font-medium text-ink/70 hover:text-ink transition-colors duration-300 tracking-wide uppercase">Kontakt</a>
-        </nav>
-
-        <!-- Mobile Hamburger -->
-        <button
-          @click="open = !open"
-          class="md:hidden flex flex-col gap-1.5 p-2 -mr-2"
-          aria-label="Menü öffnen"
-        >
-          <span :class="open ? 'rotate-45 translate-y-2' : ''" class="block w-6 h-0.5 bg-ink transition-transform duration-300"></span>
-          <span :class="open ? 'opacity-0' : ''" class="block w-6 h-0.5 bg-ink transition-opacity duration-300"></span>
-          <span :class="open ? '-rotate-45 -translate-y-2' : ''" class="block w-6 h-0.5 bg-ink transition-transform duration-300"></span>
-        </button>
-      </div>
+      <!-- Mobile Hamburger -->
+      <button
+        @click="open = !open"
+        class="md:hidden relative w-6 h-5 flex flex-col justify-center"
+        aria-label="Menü öffnen"
+      >
+        <span :class="open ? 'rotate-45 translate-y-[0.375rem]' : ''" class="absolute block w-5 h-px bg-ink" style="transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); top: 0.25rem;"></span>
+        <span :class="open ? 'opacity-0 scale-x-0' : ''" class="absolute block w-5 h-px bg-ink" style="transition: opacity 0.2s ease, transform 0.2s ease; top: 50%; margin-top: -0.5px;"></span>
+        <span :class="open ? '-rotate-45 -translate-y-[0.375rem]' : ''" class="absolute block w-5 h-px bg-ink" style="transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); bottom: 0.25rem;"></span>
+      </button>
     </div>
 
-    <!-- Mobile Menu -->
+    <!-- Mobile Menu Overlay -->
     <div
       x-show="open"
-      x-transition:enter="transition ease-out duration-200"
-      x-transition:enter-start="opacity-0 -translate-y-2"
-      x-transition:enter-end="opacity-100 translate-y-0"
-      x-transition:leave="transition ease-in duration-150"
-      x-transition:leave-start="opacity-100 translate-y-0"
-      x-transition:leave-end="opacity-0 -translate-y-2"
-      class="md:hidden bg-paper border-t border-surface"
+      x-transition:enter="transition duration-350"
+      x-transition:enter-start="opacity-0 scale-[0.98]"
+      x-transition:enter-end="opacity-100 scale-100"
+      x-transition:leave="transition duration-200"
+      x-transition:leave-start="opacity-100 scale-100"
+      x-transition:leave-end="opacity-0 scale-[0.98]"
+      class="md:hidden absolute top-0 inset-x-0 bg-paper backdrop-blur-xl pointer-events-auto"
+      style="transform-origin: top center;"
     >
-      <nav class="flex flex-col px-6 py-6 gap-5">
-        <a href="leistungen.html" @click="open = false" class="text-base font-medium text-ink border-b border-ink/20 pb-1">Leistungen</a>
-        <a href="ueber-uns.html" @click="open = false" class="text-base font-medium text-ink/70 hover:text-ink transition-colors duration-300">Über uns</a>
-        <a href="index.html#kontakt" @click="open = false" class="text-base font-medium text-ink/70 hover:text-ink transition-colors duration-300">Kontakt</a>
-      </nav>
+      <div class="px-6 pt-20 pb-10">
+        <nav class="flex flex-col gap-1">
+          <a href="index.html" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-50"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink border-b border-ink/8 hover:text-ink/60" style="transition: color 0.25s ease;">Startseite</a>
+          <a href="leistungen.html" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-75"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink border-b border-ink/8 hover:text-ink/60" style="transition: color 0.25s ease;">Leistungen</a>
+          <a href="ueber-uns.html" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-100"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink border-b border-ink/8 hover:text-ink/60" style="transition: color 0.25s ease;">Über uns</a>
+          <a href="index.html#kontakt" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-150"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink hover:text-ink/60" style="transition: color 0.25s ease;">Kontakt</a>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -97,22 +138,17 @@
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
         <div class="max-w-3xl fade-in-up">
-          <span class="inline-flex items-center gap-2 mb-6">
-            <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Leistungen</span>
-          </span>
+          <span class="inline-flex items-center mb-6 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Leistungen</span>
           <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl text-ink leading-[1.0] tracking-tight mb-8">
             Was wir<br />für Sie tun.
           </h1>
-          <p class="text-lg text-ink/60 leading-relaxed max-w-xl">
+          <p class="text-lg text-ink/60 font-body leading-relaxed max-w-xl">
             Drei Leistungen, die zusammen wirken: ein starkes Design, das Vertrauen schafft – Sichtbarkeit bei Google – und Präsenz in KI-Suchen, die die meisten Ihrer Wettbewerber noch nicht nutzen.
           </p>
         </div>
 
       </div>
     </section>
-
-
 
 
     <!-- ═══════════════════════════════════════════════
@@ -123,40 +159,37 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           <div class="fade-in-up">
-            <span class="inline-flex items-center gap-2 mb-6">
-              <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-              <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Leistung 01</span>
-            </span>
+            <span class="inline-flex items-center mb-6 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Leistung 01</span>
             <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink leading-tight mb-6">Website-Modernisierung</h2>
-            <p class="text-base text-ink/60 leading-relaxed mb-6">
+            <p class="text-base text-ink/60 font-body leading-relaxed mb-6">
               Ihre Website ist oft der erste Eindruck, den potenzielle Kunden von Ihrem Betrieb bekommen. Veraltete Designs, langsame Ladezeiten und fehlende Mobiloptimierung kosten täglich Anfragen.
             </p>
-            <p class="text-base text-ink/60 leading-relaxed">
+            <p class="text-base text-ink/60 font-body leading-relaxed">
               Wir bauen Websites, die Ihr Angebot klar kommunizieren – technisch sauber, visuell überzeugend und auf Conversion ausgelegt.
             </p>
           </div>
           <div class="fade-in-up" style="transition-delay: 100ms;">
-            <p class="text-xs font-medium tracking-[0.18em] text-muted uppercase mb-6">Was enthalten ist</p>
+            <p class="text-xs font-medium tracking-[0.22em] text-ink/50 uppercase mb-6">Was enthalten ist</p>
             <ul class="space-y-4">
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Individuelles Design – kein Template, kein Baukastensystem</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Individuelles Design – kein Template, kein Baukastensystem</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Mobile-first Entwicklung – perfekt auf allen Geräten</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Mobile-first Entwicklung – perfekt auf allen Geräten</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Schnelle Ladezeiten durch sauberen, optimierten Code</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Schnelle Ladezeiten durch sauberen, optimierten Code</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Kontaktformulare, Calls-to-Action und Conversion-Struktur</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Kontaktformulare, Calls-to-Action und Conversion-Struktur</span>
               </li>
               <li class="flex items-start gap-3">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Übergabe mit Einweisung – Sie behalten die Kontrolle</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Übergabe mit Einweisung – Sie behalten die Kontrolle</span>
               </li>
             </ul>
           </div>
@@ -174,40 +207,37 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           <div class="fade-in-up">
-            <span class="inline-flex items-center gap-2 mb-6">
-              <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-              <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Leistung 02</span>
-            </span>
+            <span class="inline-flex items-center mb-6 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Leistung 02</span>
             <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink leading-tight mb-6">SEO-Optimierung</h2>
-            <p class="text-base text-ink/60 leading-relaxed mb-6">
+            <p class="text-base text-ink/60 font-body leading-relaxed mb-6">
               Wenn Ihre potenziellen Kunden bei Google suchen, sollen sie Sie finden – nicht Ihre Mitbewerber. SEO ist keine einmalige Maßnahme, sondern ein kontinuierlicher Prozess.
             </p>
-            <p class="text-base text-ink/60 leading-relaxed">
+            <p class="text-base text-ink/60 font-body leading-relaxed">
               Wir kümmern uns um technische Grundlagen, relevante Inhalte und lokale Sichtbarkeit – mit messbaren Ergebnissen.
             </p>
           </div>
           <div class="fade-in-up" style="transition-delay: 100ms;">
-            <p class="text-xs font-medium tracking-[0.18em] text-muted uppercase mb-6">Was enthalten ist</p>
+            <p class="text-xs font-medium tracking-[0.22em] text-ink/50 uppercase mb-6">Was enthalten ist</p>
             <ul class="space-y-4">
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Technisches SEO-Audit: Ladezeiten, Struktur, Indexierung</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Technisches SEO-Audit: Ladezeiten, Struktur, Indexierung</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Keyword-Analyse und Content-Strategie</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Keyword-Analyse und Content-Strategie</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">On-Page-Optimierung aller relevanten Seiten</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">On-Page-Optimierung aller relevanten Seiten</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Lokales SEO für regionale Sichtbarkeit (Google Maps &amp; Co.)</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Lokales SEO für regionale Sichtbarkeit (Google Maps &amp; Co.)</span>
               </li>
               <li class="flex items-start gap-3">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Monatliches Reporting mit klaren Kennzahlen</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Monatliches Reporting mit klaren Kennzahlen</span>
               </li>
             </ul>
           </div>
@@ -225,41 +255,40 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           <div class="fade-in-up">
-            <span class="inline-flex items-center gap-2 mb-4">
-              <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-              <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Leistung 03</span>
-              <span class="bg-ink/5 text-ink border border-ink/20 text-xs font-medium px-2 py-0.5">NEU</span>
-            </span>
-            <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink leading-tight mb-6 mt-2">GEO – KI-Sichtbarkeit</h2>
-            <p class="text-base text-ink/60 leading-relaxed mb-6">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="inline-flex items-center rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Leistung 03</span>
+              <span class="inline-flex items-center rounded-full bg-ink text-paper px-3 py-1 text-[10px] font-medium tracking-[0.18em] uppercase">NEU</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink leading-tight mb-6">GEO – KI-Sichtbarkeit</h2>
+            <p class="text-base text-ink/60 font-body leading-relaxed mb-6">
               Immer mehr Menschen stellen ihre Suchanfragen direkt an ChatGPT, Perplexity oder Google AI Overviews. Generative Engine Optimization (GEO) sorgt dafür, dass Ihr Betrieb dort empfohlen wird.
             </p>
-            <p class="text-base text-ink/60 leading-relaxed">
+            <p class="text-base text-ink/60 font-body leading-relaxed">
               Das ist ein Wettbewerbsvorteil, den die meisten kleinen Betriebe noch nicht kennen – und noch nicht nutzen.
             </p>
           </div>
           <div class="fade-in-up" style="transition-delay: 100ms;">
-            <p class="text-xs font-medium tracking-[0.18em] text-muted uppercase mb-6">Was enthalten ist</p>
+            <p class="text-xs font-medium tracking-[0.22em] text-ink/50 uppercase mb-6">Was enthalten ist</p>
             <ul class="space-y-4">
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Analyse der KI-Sichtbarkeit Ihres Betriebs</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Analyse der KI-Sichtbarkeit Ihres Betriebs</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Strukturierung Ihrer Inhalte für KI-Lesbarkeit</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Strukturierung Ihrer Inhalte für KI-Lesbarkeit</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Schema-Markup und semantische Auszeichnungen</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Schema-Markup und semantische Auszeichnungen</span>
               </li>
               <li class="flex items-start gap-3 pb-4 border-b border-ink/8">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Optimierung für Featured Snippets und AI Overviews</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Optimierung für Featured Snippets und AI Overviews</span>
               </li>
               <li class="flex items-start gap-3">
                 <span class="w-1.5 h-1.5 rounded-full bg-ink mt-2 flex-shrink-0"></span>
-                <span class="text-sm text-ink/70 leading-relaxed">Laufende Anpassung an veränderte KI-Algorithmen</span>
+                <span class="text-sm text-ink/70 font-body leading-relaxed">Laufende Anpassung an veränderte KI-Algorithmen</span>
               </li>
             </ul>
           </div>
@@ -278,29 +307,31 @@
       </div>
       <div class="relative max-w-7xl mx-auto px-6 lg:px-8 text-center">
         <div class="max-w-3xl mx-auto">
-          <span class="inline-flex items-center gap-2 mb-10">
-            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-white/35 uppercase">Jetzt starten</span>
-          </span>
+          <span class="inline-flex items-center mb-10 rounded-full bg-white/[0.07] border border-white/[0.1] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-white/40 uppercase">Jetzt starten</span>
           <h2 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-paper leading-[1.05] tracking-tight mb-6 fade-in-up">
             Erfahren Sie in 15 Minuten,<br />
             was an Ihrer Website<br />
             besser sein könnte.
           </h2>
-          <p class="text-base text-white/40 mb-12 fade-in-up" style="transition-delay: 100ms;">
+          <p class="text-base text-white/40 font-body mb-12 fade-in-up" style="transition-delay: 100ms;">
             Kostenlos, unverbindlich, konkret.
           </p>
-          <div class="fade-in-up" style="transition-delay: 200ms;">
+          <div class="flex flex-col items-center gap-4 fade-in-up" style="transition-delay: 200ms;">
             <a
               href="mailto:hallo@mw-studio.de"
-              class="inline-flex items-center justify-center bg-white text-ink font-medium text-sm px-8 py-4 hover:bg-white/80 transition-colors duration-300 group mb-5"
+              class="group inline-flex items-center gap-3 bg-white text-ink font-medium text-sm pl-6 pr-2 py-2 rounded-full active:scale-[0.97]"
+              style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1), transform 0.15s cubic-bezier(0.16,1,0.3,1);"
             >
               Jetzt kostenloses Gespräch buchen
-              <svg class="ml-2 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
+              <span class="w-8 h-8 rounded-full bg-ink/8 flex items-center justify-center group-hover:bg-ink/15"
+                style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1);">
+                <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                  style="transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
             </a>
-            <p class="text-xs text-white/25">
+            <p class="text-xs text-white/25 font-body">
               Oder schreiben Sie uns: <a href="mailto:hallo@mw-studio.de" class="text-white/50 hover:text-white transition-colors duration-300">hallo@mw-studio.de</a>
             </p>
           </div>
@@ -319,7 +350,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
         <div>
           <a href="index.html" class="font-logo font-extrabold text-2xl tracking-tighter uppercase text-ink">MW</a>
-          <p class="text-sm text-muted mt-2">Websites, die gefunden werden.</p>
+          <p class="text-sm text-muted font-body mt-2">Websites, die gefunden werden.</p>
         </div>
         <div>
           <p class="text-xs font-medium tracking-[0.15em] uppercase text-muted mb-4">Navigation</p>

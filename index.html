@@ -9,7 +9,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Barlow:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -45,19 +45,70 @@
       100% { transform: translateY(-100%); opacity: 0; }
     }
 
+    /* ── Team-Fotos: Graustufen → Farbe bei Hover ───── */
+    .team-photo {
+      filter: grayscale(100%);
+      transform-origin: center top;
+      transition:
+        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .team-card:hover .team-photo {
+      filter: grayscale(0%);
+      transform: scale(1.05);
+    }
+
+    /* ── Prozess Schrittnummer Transition ───────────── */
+    #prozess-step-number {
+      transition:
+        opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ── Custom Easing ───────────────────────────────── */
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    /* ── Body Font Override (pre-rebuild) ────────────── */
+    body { font-family: 'Barlow', system-ui, sans-serif; }
+    .font-display, h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+
     /* ── Fade-in on scroll ────────────────────────────── */
     .fade-in-up {
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      transform: translateY(20px);
+      filter: blur(6px);
+      transition:
+        opacity 0.75s var(--ease-out-expo),
+        transform 0.75s var(--ease-out-expo),
+        filter 0.75s var(--ease-out-expo);
     }
     .fade-in-up.is-visible {
       opacity: 1;
       transform: translateY(0);
+      filter: blur(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in-up {
+        filter: none;
+        transition: opacity 0.3s ease;
+      }
+      #prozess-step-number,
+      [data-count-up] {
+        transition: none !important;
+      }
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
     }
 
     /* ── Logo-Font ───────────────────────────────────── */
-    .font-logo { font-family: 'Syne', sans-serif; }
+    .font-logo { font-family: 'Syne', system-ui, sans-serif; }
 
     /* ── Coverflow Carousel ───────────────────────────── */
     .cf-wrap {
@@ -72,7 +123,7 @@
       top: 50%;
       left: 50%;
       width: min(460px, 85vw);
-      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform, opacity;
     }
     .cf-item.cf-active {
@@ -109,26 +160,32 @@
       align-items: center;
       justify-content: center;
       background: white;
-      border: 1px solid rgba(13,13,13,0.12);
+      border-radius: 50%;
+      border: 1px solid rgba(13,13,13,0.10);
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      transition: background 0.35s cubic-bezier(0.16,1,0.3,1), border-color 0.35s cubic-bezier(0.16,1,0.3,1), color 0.35s cubic-bezier(0.16,1,0.3,1), transform 0.15s cubic-bezier(0.16,1,0.3,1);
       color: #0D0D0D;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06);
     }
     .cf-btn:hover { background: #0A0A0A; border-color: #0A0A0A; color: white; }
+    .cf-btn:active { transform: translateY(-50%) scale(0.93); }
     .cf-btn-prev { left: 0; }
     .cf-btn-next { right: 0; }
     @media (max-width: 640px) {
       .cf-item.cf-left,
       .cf-item.cf-right { opacity: 0; pointer-events: none; }
-      .cf-btn-prev { left: 12px; }
-      .cf-btn-next { right: 12px; }
+      .cf-btn-prev, .cf-btn-next {
+        position: static;
+        transform: none !important;
+        top: auto;
+      }
     }
 
     /* ── Aktive Karussell-Kachel ─────────────────────── */
     .cf-item.cf-active > .cf-card {
       background-color: #0A0A0A;
       border-color: #0A0A0A;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255,255,255,0.06) inset;
     }
     .cf-item.cf-active > .cf-card .cf-label { color: rgba(255,255,255,0.65); }
     .cf-item.cf-active > .cf-card .cf-dot   { background-color: rgba(255,255,255,0.55); }
@@ -147,60 +204,80 @@
   <header
     x-data="{ open: false, scrolled: false }"
     x-init="window.addEventListener('scroll', () => { scrolled = window.scrollY > 40 })"
-    :class="scrolled ? 'bg-paper/95 backdrop-blur-sm border-b border-ink/8' : 'bg-transparent'"
-    class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+    class="fixed top-0 inset-x-0 z-50 flex justify-center px-5 pt-5 pointer-events-none"
   >
-    <div class="max-w-7xl mx-auto px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 lg:h-20">
+    <!-- Floating Pill -->
+    <div
+      :class="scrolled
+        ? 'bg-paper/90 backdrop-blur-md shadow-[0_0_0_1px_rgba(10,10,10,0.07),0_8px_32px_rgba(10,10,10,0.07)]'
+        : 'bg-transparent'"
+      class="flex items-center justify-between w-full max-w-2xl h-12 px-5 rounded-full pointer-events-auto"
+      style="transition: background-color 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);"
+    >
+      <!-- Logo (nur sichtbar wenn Leiste eingeblendet) -->
+      <a href="#"
+         :class="scrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'"
+         class="font-logo font-extrabold text-lg tracking-tighter uppercase text-ink"
+         style="transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1);">
+        MW
+      </a>
 
-        <!-- Logo -->
-        <a href="#" :class="scrolled ? 'text-ink' : 'text-white'" class="font-logo font-extrabold text-2xl tracking-tighter uppercase leading-none transition-colors duration-300">
-          MW
-        </a>
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7"
+        x-show="scrolled"
+        x-transition:enter="transition duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+      >
+        <a href="leistungen.html" class="text-xs font-medium text-ink/60 hover:text-ink tracking-widest uppercase" style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">Leistungen</a>
+        <a href="ueber-uns.html" class="text-xs font-medium text-ink/60 hover:text-ink tracking-widest uppercase" style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">Über uns</a>
+        <a href="#kontakt" class="text-xs font-medium text-ink/60 hover:text-ink tracking-widest uppercase" style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">Kontakt</a>
+      </nav>
 
-        <!-- Desktop Nav -->
-        <nav class="hidden md:flex items-center gap-8">
-          <template x-if="scrolled">
-            <a href="leistungen.html" class="text-sm font-medium text-ink/70 hover:text-ink transition-colors duration-300 tracking-wide uppercase">Leistungen</a>
-          </template>
-          <template x-if="scrolled">
-            <a href="ueber-uns.html" class="text-sm font-medium text-ink/70 hover:text-ink transition-colors duration-300 tracking-wide uppercase">Über uns</a>
-          </template>
-          <template x-if="scrolled">
-            <a href="#kontakt" class="text-sm font-medium text-ink/70 hover:text-ink transition-colors duration-300 tracking-wide uppercase">Kontakt</a>
-          </template>
-        </nav>
-
-        <!-- Mobile Hamburger -->
-        <button
-          @click="open = !open"
-          x-show="scrolled"
-          class="md:hidden flex flex-col gap-1.5 p-2 -mr-2"
-          aria-label="Menü öffnen"
-        >
-          <span :class="open ? 'rotate-45 translate-y-2' : ''" class="block w-6 h-0.5 bg-ink transition-transform duration-300"></span>
-          <span :class="open ? 'opacity-0' : ''" class="block w-6 h-0.5 bg-ink transition-opacity duration-300"></span>
-          <span :class="open ? '-rotate-45 -translate-y-2' : ''" class="block w-6 h-0.5 bg-ink transition-transform duration-300"></span>
-        </button>
-      </div>
+      <!-- Mobile Hamburger -->
+      <button
+        @click="open = !open"
+        x-show="scrolled"
+        class="md:hidden relative w-6 h-5 flex flex-col justify-center"
+        aria-label="Menü öffnen"
+      >
+        <span :class="open ? 'rotate-45 translate-y-[0.375rem]' : ''" class="absolute block w-5 h-px bg-ink" style="transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); top: 0.25rem;"></span>
+        <span :class="open ? 'opacity-0 scale-x-0' : ''" class="absolute block w-5 h-px bg-ink" style="transition: opacity 0.2s ease, transform 0.2s ease; top: 50%; margin-top: -0.5px;"></span>
+        <span :class="open ? '-rotate-45 -translate-y-[0.375rem]' : ''" class="absolute block w-5 h-px bg-ink" style="transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); bottom: 0.25rem;"></span>
+      </button>
     </div>
 
-    <!-- Mobile Menu -->
+    <!-- Mobile Menu Overlay -->
     <div
       x-show="open"
-      x-transition:enter="transition ease-out duration-200"
-      x-transition:enter-start="opacity-0 -translate-y-2"
-      x-transition:enter-end="opacity-100 translate-y-0"
-      x-transition:leave="transition ease-in duration-150"
-      x-transition:leave-start="opacity-100 translate-y-0"
-      x-transition:leave-end="opacity-0 -translate-y-2"
-      class="md:hidden bg-paper border-t border-surface"
+      x-transition:enter="transition duration-350"
+      x-transition:enter-start="opacity-0 scale-[0.98]"
+      x-transition:enter-end="opacity-100 scale-100"
+      x-transition:leave="transition duration-200"
+      x-transition:leave-start="opacity-100 scale-100"
+      x-transition:leave-end="opacity-0 scale-[0.98]"
+      class="md:hidden absolute top-0 inset-x-0 bg-paper backdrop-blur-xl pointer-events-auto"
+      style="transform-origin: top center;"
     >
-      <nav class="flex flex-col px-6 py-6 gap-5">
-        <a x-show="scrolled" href="leistungen.html" @click="open = false" class="text-base font-medium text-ink/70 hover:text-ink transition-colors duration-300">Leistungen</a>
-        <a x-show="scrolled" href="ueber-uns.html" @click="open = false" class="text-base font-medium text-ink/70 hover:text-ink transition-colors duration-300">Über uns</a>
-        <a x-show="scrolled" href="#kontakt" @click="open = false" class="text-base font-medium text-ink/70 hover:text-ink transition-colors duration-300">Kontakt</a>
-      </nav>
+      <div class="px-6 pt-20 pb-10">
+        <nav class="flex flex-col gap-1">
+          <a href="leistungen.html" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-75"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink border-b border-ink/8 hover:text-ink/60" style="transition: color 0.25s ease;">Leistungen</a>
+          <a href="ueber-uns.html" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-100"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink border-b border-ink/8 hover:text-ink/60" style="transition: color 0.25s ease;">Über uns</a>
+          <a href="#kontakt" @click="open = false"
+            x-show="open" x-transition:enter="transition duration-300 delay-150"
+            x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            class="py-4 text-2xl font-display font-bold text-ink hover:text-ink/60" style="transition: color 0.25s ease;">Kontakt</a>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -210,7 +287,19 @@
     <!-- ═══════════════════════════════════════════════
          HERO – Video Background
     ═══════════════════════════════════════════════ -->
-    <section class="relative h-screen overflow-hidden">
+    <section id="hero" class="relative h-screen overflow-hidden">
+
+      <!-- Zentriertes Logo im Hero (verschwindet beim Scrollen) -->
+      <div
+        x-data="{ scrolled: false }"
+        x-init="window.addEventListener('scroll', () => { scrolled = window.scrollY > 40 }, { passive: true })"
+        :class="scrolled ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0'"
+        class="absolute top-0 inset-x-0 z-40 flex justify-center items-center h-[68px] pointer-events-none"
+        style="transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1), transform 0.4s cubic-bezier(0.16,1,0.3,1);"
+        aria-hidden="true"
+      >
+        <span class="font-logo font-extrabold text-2xl tracking-tighter uppercase text-white">MW</span>
+      </div>
 
       <!-- Video Background -->
       <video
@@ -251,12 +340,17 @@
           <div class="flex justify-center fade-in-up" style="transition-delay: 240ms">
             <a
               href="#kontakt"
-              class="inline-flex items-center bg-transparent border border-white text-white font-medium text-sm px-7 py-3.5 hover:bg-white hover:text-ink transition-colors duration-300 group"
+              class="group inline-flex items-center gap-3 bg-white text-ink font-medium text-sm pl-6 pr-2 py-2 rounded-full active:scale-[0.97]"
+              style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1), transform 0.15s cubic-bezier(0.16,1,0.3,1);"
             >
               Kostenlose Website-Analyse
-              <svg class="ml-2 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
+              <span class="w-8 h-8 rounded-full bg-ink/8 flex items-center justify-center group-hover:bg-ink/15"
+                style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1);">
+                <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                  style="transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
             </a>
           </div>
 
@@ -283,10 +377,7 @@
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
         <div class="mb-14 fade-in-up">
-          <span class="inline-flex items-center gap-2 mb-4">
-            <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Leistungen</span>
-          </span>
+          <span class="inline-flex items-center mb-5 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Leistungen</span>
           <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink leading-tight">
             Unsere Leistungen
           </h2>
@@ -297,6 +388,7 @@
           x-data="{
             cur: 0,
             n: 4,
+            touchStartX: 0,
             go(d) { this.cur = (this.cur + d + this.n) % this.n },
             pos(i) {
               let p = (i - this.cur + this.n) % this.n;
@@ -311,7 +403,9 @@
               return 'cf-hidden';
             }
           }"
-          class="relative px-14"
+          @touchstart="touchStartX = $event.changedTouches[0].clientX"
+          @touchend="let dx = $event.changedTouches[0].clientX - touchStartX; if(Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)"
+          class="relative px-14 sm:px-14 px-0"
         >
 
           <!-- Carousel Track -->
@@ -319,7 +413,7 @@
 
             <!-- Item 0 – Design & Vertrauen -->
             <div class="cf-item" :class="cls(0)" @click="if(pos(0) !== 0) go(pos(0))">
-              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col transition-colors duration-400">
+              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col rounded-2xl" style="transition: background-color 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);">
                 <div class="mb-5 flex items-center justify-between">
                   <span class="cf-label inline-flex items-center gap-1.5 text-ink/50 text-xs font-medium tracking-[0.18em] uppercase">
                     <span class="cf-dot w-1.5 h-1.5 rounded-full bg-ink/30"></span>Design
@@ -334,7 +428,7 @@
 
             <!-- Item 1 – SEO -->
             <div class="cf-item" :class="cls(1)" @click="if(pos(1) !== 0) go(pos(1))">
-              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col transition-colors duration-400">
+              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col rounded-2xl" style="transition: background-color 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);">
                 <div class="mb-5">
                   <span class="cf-label inline-flex items-center gap-1.5 text-ink/50 text-xs font-medium tracking-[0.18em] uppercase">
                     <span class="cf-dot w-1.5 h-1.5 rounded-full bg-ink/30"></span>SEO
@@ -348,7 +442,7 @@
 
             <!-- Item 2 – GEO -->
             <div class="cf-item" :class="cls(2)" @click="if(pos(2) !== 0) go(pos(2))">
-              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col transition-colors duration-400">
+              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col rounded-2xl" style="transition: background-color 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);">
                 <div class="mb-5 flex items-center gap-2">
                   <span class="cf-label inline-flex items-center gap-1.5 text-ink/50 text-xs font-medium tracking-[0.18em] uppercase">
                     <span class="cf-dot w-1.5 h-1.5 rounded-full bg-ink/30"></span>GEO
@@ -363,7 +457,7 @@
 
             <!-- Item 3 – Persönlicher Ansatz -->
             <div class="cf-item" :class="cls(3)" @click="if(pos(3) !== 0) go(pos(3))">
-              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col transition-colors duration-400">
+              <div class="cf-card bg-paper border border-ink/10 p-8 h-full flex flex-col rounded-2xl" style="transition: background-color 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);">
                 <div class="mb-5">
                   <span class="cf-label inline-flex items-center gap-1.5 text-ink/50 text-xs font-medium tracking-[0.18em] uppercase">
                     <span class="cf-dot w-1.5 h-1.5 rounded-full bg-ink"></span>Ansatz
@@ -377,28 +471,43 @@
 
           </div>
 
-          <!-- Pfeil-Navigation -->
-          <button @click="go(-1)" class="cf-btn cf-btn-prev" aria-label="Vorheriges">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <button @click="go(1)" class="cf-btn cf-btn-next" aria-label="Nächstes">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+          <!-- Navigationspunkte + Mobile Pfeile -->
+          <div class="flex justify-center items-center gap-4 mt-10">
+            <button @click="go(-1)" class="cf-btn sm:hidden relative" style="position:static;transform:none;" aria-label="Vorheriges">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <div class="flex gap-2">
+              <template x-for="i in n" :key="i">
+                <button
+                  @click="cur = i - 1"
+                  :class="cur === i - 1 ? 'bg-ink w-6' : 'bg-ink/20 w-2'"
+                  class="h-2 rounded-full transition-all duration-300"
+                  :aria-label="'Karte ' + i"
+                ></button>
+              </template>
+            </div>
+            <button @click="go(1)" class="cf-btn sm:hidden relative" style="position:static;transform:none;" aria-label="Nächstes">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
 
-          <!-- Navigationspunkte -->
-          <div class="flex justify-center gap-2 mt-10">
-            <template x-for="i in n" :key="i">
-              <button
-                @click="cur = i - 1"
-                :class="cur === i - 1 ? 'bg-ink w-6' : 'bg-ink/20 w-2'"
-                class="h-2 rounded-full transition-all duration-300"
-                :aria-label="'Karte ' + i"
-              ></button>
-            </template>
+          <!-- Mehr erfahren CTA -->
+          <div class="flex justify-center mt-10">
+            <a href="leistungen.html" class="group inline-flex items-center gap-3 bg-ink text-paper text-sm font-medium pl-5 pr-2 py-2 rounded-full active:scale-[0.97]"
+              style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1), transform 0.15s cubic-bezier(0.16,1,0.3,1);">
+              Mehr erfahren
+              <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20"
+                style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1);">
+                <svg class="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                  style="transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
+            </a>
           </div>
 
         </div>
@@ -409,22 +518,19 @@
     <!-- ═══════════════════════════════════════════════
          PROZESS – Karussell (sk-studio style)
     ═══════════════════════════════════════════════ -->
-    <section id="prozess" class="h-[400vh] relative bg-paper">
-      <div class="sticky top-0 h-screen overflow-hidden">
+    <section id="prozess" class="md:h-[400vh] relative bg-paper">
+      <div class="md:sticky md:top-0 md:h-screen overflow-hidden">
 
         <!-- Header (immer sichtbar) -->
         <div class="max-w-7xl mx-auto px-6 lg:px-8 pt-24 lg:pt-28">
-          <span class="inline-flex items-center gap-2 mb-4">
-            <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Ablauf</span>
-          </span>
+          <span class="inline-flex items-center mb-5 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Ablauf</span>
           <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink leading-tight">
             So arbeiten wir
           </h2>
         </div>
 
         <!-- Karussell-Layout -->
-        <div class="relative max-w-7xl mx-auto px-6 lg:px-8 mt-10" style="height: calc(100vh - 240px)">
+        <div class="relative max-w-7xl mx-auto px-6 lg:px-8 mt-10 prozess-layout-wrap">
 
           <!-- Große Hintergrundnummer (aktiver Schritt) -->
           <span id="prozess-step-number" aria-hidden="true" class="absolute left-0 top-0 z-0 font-display font-bold text-[22vw] lg:text-[18vw] text-surface leading-none select-none pointer-events-none">01</span>
@@ -439,7 +545,7 @@
             </div>
 
             <!-- Rechts: Karten-Stack -->
-            <div class="flex-1 relative flex items-center justify-center" style="padding:1.5rem;">
+            <div class="flex-1 relative flex items-center justify-center" style="padding:1.5rem; margin-top:-6rem;">
               <div id="prozess-card-wrap" style="position:relative;width:min(calc(100% - 2rem),380px);aspect-ratio:3/4;"></div>
             </div>
 
@@ -458,13 +564,9 @@
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
         <div class="mb-14 fade-in-up">
-          <span class="inline-flex items-center gap-2 mb-4">
-            <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Über uns</span>
-          </span>
+          <span class="inline-flex items-center mb-5 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Über uns</span>
           <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink leading-tight">
-            Drei Köpfe,<br />
-            ein Ziel.
+            Drei Köpfe, ein Ziel.
           </h2>
         </div>
 
@@ -479,56 +581,66 @@
         </div>
 
         <!-- Team-Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 fade-in-up items-start" style="transition-delay: 100ms">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 fade-in-up" style="transition-delay: 100ms">
 
           <!-- Philipp -->
-          <div class="bg-paper border border-ink/10 flex flex-col overflow-hidden">
+          <div class="team-card group overflow-hidden rounded-2xl bg-paper">
             <div class="w-full aspect-[4/3] bg-surface overflow-hidden">
-              <img src="assets/images/philipp.jpeg" alt="Philipp Maier" width="600" height="450" loading="lazy" class="w-full h-full object-cover object-top" style="filter:grayscale(100%);" />
+              <img src="assets/images/philipp.jpeg" alt="Philipp Maier" width="600" height="800" loading="lazy" class="w-full h-full object-cover object-top team-photo" />
             </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="font-body font-semibold text-base text-ink">Philipp Maier</h3>
-              <p class="text-xs text-ink/50 font-medium mb-3 mt-0.5">Strategie &amp; Entwicklung</p>
-              <p class="text-sm text-ink/55 leading-relaxed mt-auto">"Gute Websites lösen echte Probleme – nicht für Preisrichter, sondern für Kunden."</p>
+            <div class="p-5">
+              <h3 class="font-display font-semibold text-base text-ink">Philipp Maier</h3>
+              <p class="text-xs text-ink/45 font-medium mb-3 mt-0.5 tracking-wide">Strategie &amp; Entwicklung</p>
+              <p class="text-sm text-ink/50 leading-relaxed">"Gute Websites lösen echte Probleme – nicht für Preisrichter, sondern für Kunden."</p>
             </div>
           </div>
 
-          <!-- Hauke Wilms -->
-          <div class="bg-paper border border-ink/10 flex flex-col overflow-hidden" style="transition-delay: 50ms">
+          <!-- Hauke -->
+          <div class="team-card group overflow-hidden rounded-2xl bg-paper">
             <div class="w-full aspect-[4/3] bg-surface overflow-hidden">
-              <img src="assets/images/hauke.jpeg" alt="Hauke Wilms" width="600" height="450" loading="lazy" class="w-full h-full object-cover object-top" style="filter:grayscale(100%);" />
+              <img src="assets/images/hauke.jpeg" alt="Hauke Wilms" width="600" height="450" loading="lazy" class="w-full h-full object-cover team-photo" style="object-position: center 20%;" />
             </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="font-body font-semibold text-base text-ink">Hauke Wilms</h3>
-              <p class="text-xs text-ink/50 font-medium mb-3 mt-0.5">Design &amp; SEO</p>
-              <p class="text-sm text-ink/55 leading-relaxed mt-auto">"Sichtbarkeit ist keine Magie – sie ist das Ergebnis klarer Struktur und guter Inhalte."</p>
+            <div class="p-5">
+              <h3 class="font-display font-semibold text-base text-ink">Hauke Wilms</h3>
+              <p class="text-xs text-ink/45 font-medium mb-3 mt-0.5 tracking-wide">Design &amp; SEO</p>
+              <p class="text-sm text-ink/50 leading-relaxed">"Sichtbarkeit ist keine Magie – sie ist das Ergebnis klarer Struktur und guter Inhalte."</p>
             </div>
           </div>
 
-          <!-- Gianluca Roth -->
-          <div class="bg-paper border border-ink/10 flex flex-col overflow-hidden" style="transition-delay: 100ms">
+          <!-- Gianluca -->
+          <div class="team-card group overflow-hidden rounded-2xl bg-paper">
             <div class="w-full aspect-[4/3] bg-surface overflow-hidden">
-              <img src="assets/images/gianluca.jpeg" alt="Gianluca Roth" width="600" height="450" loading="lazy" class="w-full h-full object-cover object-top" style="filter:grayscale(100%);" />
+              <img src="assets/images/gianluca.jpeg" alt="Gianluca Roth" width="600" height="450" loading="lazy" class="w-full h-full object-cover object-top team-photo" />
             </div>
-            <div class="p-6 flex flex-col flex-1">
-              <h3 class="font-body font-semibold text-base text-ink">Gianluca Roth</h3>
-              <p class="text-xs text-ink/50 font-medium mb-3 mt-0.5">GEO &amp; KI-Sichtbarkeit</p>
-              <p class="text-sm text-ink/55 leading-relaxed mt-auto">"Wer heute nicht in KI-Antworten auftaucht, ist morgen unsichtbar – das ändern wir."</p>
+            <div class="p-5">
+              <h3 class="font-display font-semibold text-base text-ink">Gianluca Roth</h3>
+              <p class="text-xs text-ink/45 font-medium mb-3 mt-0.5 tracking-wide">GEO &amp; KI-Sichtbarkeit</p>
+              <p class="text-sm text-ink/50 leading-relaxed">"Wer heute nicht in KI-Antworten auftaucht, ist morgen unsichtbar – das ändern wir."</p>
             </div>
           </div>
 
         </div>
 
         <!-- CTAs -->
-        <div class="mt-10 flex flex-wrap items-center gap-5 fade-in-up" style="transition-delay: 150ms">
-          <a href="#kontakt" class="inline-flex items-center text-ink font-medium text-sm hover:text-ink transition-colors duration-300 group">
+        <div class="mt-10 flex flex-wrap items-center gap-4 fade-in-up" style="transition-delay: 150ms">
+          <a href="#kontakt" class="group inline-flex items-center gap-2 text-sm font-medium text-ink/60 hover:text-ink"
+            style="transition: color 0.25s cubic-bezier(0.16,1,0.3,1);">
             Sprechen Sie uns an
-            <svg class="ml-2 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+              style="transition: transform 0.25s cubic-bezier(0.16,1,0.3,1);">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </a>
-          <a href="ueber-uns.html" class="inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-paper text-sm font-medium tracking-wide hover:bg-ink/85 transition-colors duration-300">
+          <a href="ueber-uns.html" class="group inline-flex items-center gap-3 bg-ink text-paper text-sm font-medium pl-5 pr-2 py-2 rounded-full active:scale-[0.97]"
+            style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1), transform 0.15s cubic-bezier(0.16,1,0.3,1);">
             Mehr über uns
+            <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20"
+              style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1);">
+              <svg class="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                style="transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </span>
           </a>
         </div>
 
@@ -555,26 +667,25 @@
 
         <!-- Header -->
         <div class="mb-16 fade-in-up">
-          <span class="inline-flex items-center gap-2 mb-4">
-            <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">Referenzen</span>
-          </span>
+          <span class="inline-flex items-center mb-5 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">Referenzen</span>
           <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink leading-tight">
             Ausgewählte Projekte
           </h2>
         </div>
 
         <!-- Projekt-Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
 
-          <!-- Projekt 1 -->
+          <!-- Projekt 1 – featured -->
           <div class="group fade-in-up">
-            <div class="aspect-[4/3] bg-ink/[0.04] border border-ink/[0.08] overflow-hidden mb-5">
-              <div class="w-full h-full flex items-center justify-center text-muted/40">
-                <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
-                </svg>
-              </div>
+            <div class="aspect-[16/10] overflow-hidden mb-5 rounded-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80"
+                alt="Mustermann Elektrotechnik – Website-Relaunch"
+                width="900" height="562" loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-[1.04]"
+                style="transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);"
+              />
             </div>
             <div class="flex items-center gap-3 mb-3">
               <span class="text-xs font-medium tracking-[0.15em] text-muted uppercase">Website-Relaunch</span>
@@ -584,59 +695,73 @@
             <p class="font-body text-sm text-muted leading-relaxed">Kompletter Website-Relaunch mit modernem Design und lokaler SEO-Optimierung.</p>
           </div>
 
-          <!-- Projekt 2 -->
-          <div class="group fade-in-up">
-            <div class="aspect-[4/3] bg-ink/[0.04] border border-ink/[0.08] overflow-hidden mb-5">
-              <div class="w-full h-full flex items-center justify-center text-muted/40">
-                <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
-                </svg>
-              </div>
-            </div>
-            <div class="flex items-center gap-3 mb-3">
-              <span class="text-xs font-medium tracking-[0.15em] text-muted uppercase">Website + SEO</span>
-              <div class="w-4 h-px bg-ink/20"></div>
-            </div>
-            <h3 class="font-display font-bold text-xl lg:text-2xl text-ink leading-snug mb-2">Schmidt Steuerberatung</h3>
-            <p class="font-body text-sm text-muted leading-relaxed">Neue Website mit SEO-Strategie — organischer Traffic verdreifacht in 4 Monaten.</p>
-          </div>
+          <!-- Projekte 2 + 3 gestapelt -->
+          <div class="flex flex-col gap-8 lg:gap-10">
 
-          <!-- Projekt 3 -->
-          <div class="group fade-in-up">
-            <div class="aspect-[4/3] bg-ink/[0.04] border border-ink/[0.08] overflow-hidden mb-5">
-              <div class="w-full h-full flex items-center justify-center text-muted/40">
-                <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
-                </svg>
+            <!-- Projekt 2 -->
+            <div class="group fade-in-up">
+              <div class="aspect-[4/3] overflow-hidden mb-5 rounded-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=700&q=80"
+                  alt="Schmidt Steuerberatung – Website + SEO"
+                  width="700" height="525" loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-[1.04]"
+                  style="transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);"
+                />
               </div>
+              <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-medium tracking-[0.15em] text-muted uppercase">Website + SEO</span>
+                <div class="w-4 h-px bg-ink/20"></div>
+              </div>
+              <h3 class="font-display font-bold text-xl lg:text-2xl text-ink leading-snug mb-2">Schmidt Steuerberatung</h3>
+              <p class="font-body text-sm text-muted leading-relaxed">Neue Website mit SEO-Strategie — organischer Traffic verdreifacht in 4 Monaten.</p>
             </div>
-            <div class="flex items-center gap-3 mb-3">
-              <span class="text-xs font-medium tracking-[0.15em] text-muted uppercase">GEO-Optimierung</span>
-              <div class="w-4 h-px bg-ink/20"></div>
+
+            <!-- Projekt 3 -->
+            <div class="group fade-in-up" style="transition-delay: 50ms">
+              <div class="aspect-[4/3] overflow-hidden mb-5 rounded-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=700&q=80"
+                  alt="Hafen-Physio Hamburg – GEO-Optimierung"
+                  width="700" height="525" loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-[1.04]"
+                  style="transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);"
+                />
+              </div>
+              <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-medium tracking-[0.15em] text-muted uppercase">GEO-Optimierung</span>
+                <div class="w-4 h-px bg-ink/20"></div>
+              </div>
+              <h3 class="font-display font-bold text-xl lg:text-2xl text-ink leading-snug mb-2">Hafen-Physio Hamburg</h3>
+              <p class="font-body text-sm text-muted leading-relaxed">GEO-Optimierung für lokale Sichtbarkeit — Top-3 in KI-Suchergebnissen der Region.</p>
             </div>
-            <h3 class="font-display font-bold text-xl lg:text-2xl text-ink leading-snug mb-2">Hafen-Physio Hamburg</h3>
-            <p class="font-body text-sm text-muted leading-relaxed">GEO-Optimierung für lokale Sichtbarkeit — Top-3 in KI-Suchergebnissen der Region.</p>
+
           </div>
 
         </div>
 
         <!-- Kennzahlen-Leiste -->
-        <div class="mt-20 pt-12 border-t border-ink/10 grid grid-cols-2 md:grid-cols-4 gap-8 fade-in-up">
-          <div>
-            <span class="font-display font-bold text-3xl lg:text-4xl text-ink">12+</span>
-            <p class="font-body text-sm text-muted mt-1">Projekte umgesetzt</p>
-          </div>
-          <div>
-            <span class="font-display font-bold text-3xl lg:text-4xl text-ink">100%</span>
-            <p class="font-body text-sm text-muted mt-1">Kundenzufriedenheit</p>
-          </div>
-          <div>
-            <span class="font-display font-bold text-3xl lg:text-4xl text-ink">3×</span>
-            <p class="font-body text-sm text-muted mt-1">Mehr Sichtbarkeit</p>
-          </div>
-          <div>
-            <span class="font-display font-bold text-3xl lg:text-4xl text-ink">&lt;4 Wo.</span>
-            <p class="font-body text-sm text-muted mt-1">Durchschn. Projektdauer</p>
+        <div class="mt-20 pt-12 border-t border-ink/10 fade-in-up">
+          <div class="grid grid-cols-2 md:grid-cols-[1fr_1px_1fr_1px_1fr_1px_1fr] gap-8 md:gap-0">
+            <div class="md:pr-10">
+              <span class="font-display font-bold text-3xl lg:text-4xl text-ink" data-count-up="12" data-suffix="+">12+</span>
+              <p class="font-body text-sm text-muted mt-1">Projekte umgesetzt</p>
+            </div>
+            <div class="hidden md:block bg-ink/10 my-3" aria-hidden="true"></div>
+            <div class="md:px-10">
+              <span class="font-display font-bold text-3xl lg:text-4xl text-ink" data-count-up="100" data-suffix="%">100%</span>
+              <p class="font-body text-sm text-muted mt-1">Kundenzufriedenheit</p>
+            </div>
+            <div class="hidden md:block bg-ink/10 my-3" aria-hidden="true"></div>
+            <div class="md:px-10">
+              <span class="font-display font-bold text-4xl lg:text-5xl text-ink" data-count-up="3" data-suffix="×">3×</span>
+              <p class="font-body text-sm text-muted mt-2">Mehr Sichtbarkeit</p>
+            </div>
+            <div class="hidden md:block bg-ink/10 my-3" aria-hidden="true"></div>
+            <div class="md:pl-10">
+              <span class="font-display font-bold text-3xl lg:text-4xl text-ink">&lt;4 Wo.</span>
+              <p class="font-body text-sm text-muted mt-1">Durchschn. Projektdauer</p>
+            </div>
           </div>
         </div>
 
@@ -649,26 +774,34 @@
     <section id="faq" class="py-24 lg:py-32 bg-paper">
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
-        <div class="mb-14 fade-in-up">
-          <span class="inline-flex items-center gap-2 mb-4">
-            <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-muted uppercase">FAQ</span>
-          </span>
+        <div class="grid grid-cols-1 lg:grid-cols-[5fr_7fr] gap-12 lg:gap-20 items-start">
+
+        <!-- Linke Spalte: sticky Header -->
+        <div class="lg:sticky lg:top-28 fade-in-up">
+          <span class="inline-flex items-center mb-5 rounded-full bg-ink/[0.05] border border-ink/[0.09] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-ink/50 uppercase">FAQ</span>
           <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-ink leading-tight">
             Häufige Fragen
           </h2>
+          <p class="text-sm text-ink/55 leading-relaxed mt-6 max-w-[28ch]">Weitere Fragen? Wir antworten gerne persönlich.</p>
+          <a href="#kontakt" class="inline-flex items-center gap-2 mt-6 text-sm font-medium text-ink group">
+            Kontakt aufnehmen
+            <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </a>
         </div>
 
-        <div class="max-w-3xl" x-data="{ open: null }">
+        <!-- Rechte Spalte: Accordion -->
+        <div x-data="{ open: null }">
 
           <!-- FAQ 1 -->
           <div class="border-t border-ink/10 fade-in-up">
             <button
               @click="open = open === 1 ? null : 1"
-              class="w-full flex items-center justify-between py-6 text-left group"
+              class="w-full flex items-center justify-between py-6 text-left group -mx-3 px-3 rounded-lg hover:bg-ink/[0.025]" style="transition: background-color 0.25s cubic-bezier(0.16,1,0.3,1);"
             >
-              <span class="font-body font-semibold text-base text-ink group-hover:text-ink transition-colors duration-300">Was kostet ein Projekt mit MW Design?</span>
-              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/20 transition-transform duration-300" :class="open === 1 ? 'rotate-45' : ''">
+              <span class="font-body font-semibold text-base text-ink/70 group-hover:text-ink" style="transition: color 0.3s cubic-bezier(0.16,1,0.3,1);">Was kostet ein Projekt mit MW Design?</span>
+              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/15 rounded-full" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);" :class="open ===1 ? 'rotate-45' : ''">
                 <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -683,10 +816,10 @@
           <div class="border-t border-ink/10 fade-in-up" style="transition-delay: 50ms">
             <button
               @click="open = open === 2 ? null : 2"
-              class="w-full flex items-center justify-between py-6 text-left group"
+              class="w-full flex items-center justify-between py-6 text-left group -mx-3 px-3 rounded-lg hover:bg-ink/[0.025]" style="transition: background-color 0.25s cubic-bezier(0.16,1,0.3,1);"
             >
-              <span class="font-body font-semibold text-base text-ink group-hover:text-ink transition-colors duration-300">Wie lange dauert ein Projekt?</span>
-              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/20 transition-transform duration-300" :class="open === 2 ? 'rotate-45' : ''">
+              <span class="font-body font-semibold text-base text-ink/70 group-hover:text-ink" style="transition: color 0.3s cubic-bezier(0.16,1,0.3,1);">Wie lange dauert ein Projekt?</span>
+              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/15 rounded-full" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);" :class="open ===2 ? 'rotate-45' : ''">
                 <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -701,10 +834,10 @@
           <div class="border-t border-ink/10 fade-in-up" style="transition-delay: 100ms">
             <button
               @click="open = open === 3 ? null : 3"
-              class="w-full flex items-center justify-between py-6 text-left group"
+              class="w-full flex items-center justify-between py-6 text-left group -mx-3 px-3 rounded-lg hover:bg-ink/[0.025]" style="transition: background-color 0.25s cubic-bezier(0.16,1,0.3,1);"
             >
-              <span class="font-body font-semibold text-base text-ink group-hover:text-ink transition-colors duration-300">Können wir auf meiner bestehenden Website aufbauen?</span>
-              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/20 transition-transform duration-300" :class="open === 3 ? 'rotate-45' : ''">
+              <span class="font-body font-semibold text-base text-ink/70 group-hover:text-ink" style="transition: color 0.3s cubic-bezier(0.16,1,0.3,1);">Können wir auf meiner bestehenden Website aufbauen?</span>
+              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/15 rounded-full" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);" :class="open ===3 ? 'rotate-45' : ''">
                 <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -719,10 +852,10 @@
           <div class="border-t border-ink/10 fade-in-up" style="transition-delay: 150ms">
             <button
               @click="open = open === 4 ? null : 4"
-              class="w-full flex items-center justify-between py-6 text-left group"
+              class="w-full flex items-center justify-between py-6 text-left group -mx-3 px-3 rounded-lg hover:bg-ink/[0.025]" style="transition: background-color 0.25s cubic-bezier(0.16,1,0.3,1);"
             >
-              <span class="font-body font-semibold text-base text-ink group-hover:text-ink transition-colors duration-300">Was ist GEO und brauche ich das?</span>
-              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/20 transition-transform duration-300" :class="open === 4 ? 'rotate-45' : ''">
+              <span class="font-body font-semibold text-base text-ink/70 group-hover:text-ink" style="transition: color 0.3s cubic-bezier(0.16,1,0.3,1);">Was ist GEO und brauche ich das?</span>
+              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/15 rounded-full" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);" :class="open ===4 ? 'rotate-45' : ''">
                 <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -737,10 +870,10 @@
           <div class="border-t border-b border-ink/10 fade-in-up" style="transition-delay: 200ms">
             <button
               @click="open = open === 5 ? null : 5"
-              class="w-full flex items-center justify-between py-6 text-left group"
+              class="w-full flex items-center justify-between py-6 text-left group -mx-3 px-3 rounded-lg hover:bg-ink/[0.025]" style="transition: background-color 0.25s cubic-bezier(0.16,1,0.3,1);"
             >
-              <span class="font-body font-semibold text-base text-ink group-hover:text-ink transition-colors duration-300">Bleibt ihr nach dem Launch als Ansprechpartner?</span>
-              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/20 transition-transform duration-300" :class="open === 5 ? 'rotate-45' : ''">
+              <span class="font-body font-semibold text-base text-ink/70 group-hover:text-ink" style="transition: color 0.3s cubic-bezier(0.16,1,0.3,1);">Bleibt ihr nach dem Launch als Ansprechpartner?</span>
+              <span class="ml-4 flex-shrink-0 w-5 h-5 flex items-center justify-center border border-ink/15 rounded-full" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);" :class="open ===5 ? 'rotate-45' : ''">
                 <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -751,6 +884,7 @@
             </div>
           </div>
 
+        </div>
         </div>
       </div>
     </section>
@@ -769,10 +903,7 @@
       <div class="relative max-w-7xl mx-auto px-6 lg:px-8 text-center">
         <div class="max-w-3xl mx-auto">
 
-          <span class="inline-flex items-center gap-2 mb-10">
-            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
-            <span class="text-xs font-medium tracking-[0.18em] text-white/35 uppercase">Jetzt starten</span>
-          </span>
+          <span class="inline-flex items-center mb-10 rounded-full bg-white/[0.08] border border-white/[0.12] px-3 py-1 text-[10px] font-medium tracking-[0.22em] text-white/40 uppercase">Jetzt starten</span>
 
           <h2 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-paper leading-[1.05] tracking-tight mb-6 fade-in-up">
             Erfahren Sie in 15 Minuten,<br />
@@ -787,12 +918,17 @@
           <div class="fade-in-up" style="transition-delay: 200ms">
             <a
               href="mailto:hallo@mw-studio.de"
-              class="inline-flex items-center justify-center bg-white text-ink font-medium text-sm px-8 py-4 hover:bg-white/80 transition-colors duration-300 group mb-5"
+              class="group inline-flex items-center gap-3 bg-paper text-ink font-medium text-sm pl-7 pr-2 py-2 rounded-full active:scale-[0.97] mb-5"
+              style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1), transform 0.15s cubic-bezier(0.16,1,0.3,1);"
             >
               Jetzt kostenloses Gespräch buchen
-              <svg class="ml-2 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
+              <span class="w-9 h-9 rounded-full bg-ink/8 flex items-center justify-center group-hover:bg-ink/15"
+                style="transition: background-color 0.3s cubic-bezier(0.16,1,0.3,1);">
+                <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
+                  style="transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
             </a>
             <p class="text-xs text-white/25">
               Oder schreib uns: <a href="mailto:hallo@mw-studio.de" class="text-white/50 hover:text-white transition-colors duration-300">hallo@mw-studio.de</a>
